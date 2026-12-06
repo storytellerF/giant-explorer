@@ -16,7 +16,7 @@ Giant Explorer 是一款 Android 文件管理器，用于浏览本地文件、�
 
 需要 **Android 8.0（API 26）或更高版本**。
 
-1. 从本仓库 GitHub Actions 中成功的 Release 工作流下载 `giant-explorer-release` 构建产物，解压后在 Android 设备上安装其中的 APK。
+1. 在本仓库 GitHub Actions 中找到由 GitHub Release 触发且成功的 Release 运行，下载 `giant-explorer-release` 构建产物，解压后在 Android 设备上安装其中的 APK。
 2. 打开应用，按提示授予文件访问权限；可通过「管理权限」入口调整授权。
 3. 浏览本地目录，使用文件操作菜单复制、移动、删除文件或查看属性。文件任务弹窗显示在发起操作的窗口；关闭结果或选择「后台运行」后，该窗口才能继续提交新任务。
 4. 访问其他应用的文档目录时，在侧边栏选择对应来源，再通过系统目录选择器选择并授权目录。
@@ -41,7 +41,7 @@ FTPS 提供显式和隐式两种选项，请使用与服务器配置一致的模
 
 当前插件扫描只识别 `.apk` 和 `.zip` 文件，而 GEP 加载器按 `.gep` 扩展名识别原生插件。因此，当前版本导入 `.gep` 后不会被列表扫描发现；发布流程产出 GEP 并不代表宿主的导入流程已经完整支持它。
 
-更多插件说明见 [插件文档](plugins/README.md) 和 [Yue 文档](plugins/yue/README.MD)。
+打包与开发说明见 [插件开发文档](plugins/README.md) 和 [Yue 文档](plugins/yue/README.MD)。
 
 ## 窗口与操作设置
 
