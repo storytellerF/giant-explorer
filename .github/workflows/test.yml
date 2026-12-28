@@ -1,10 +1,9 @@
 name: Test
 
 on:
-  push:
-    branches: [ "main" ]
   pull_request:
-    branches: [ "main" ]
+    branches: [main]
+  workflow_call:
 
 permissions:
   contents: read
@@ -82,10 +81,3 @@ jobs:
             unzip -l "$gep" | grep -q 'META-INF/giant-explorer-plugin.ini'
           done
           unzip -l plugins/yue/yue-plugin/build/outputs/gep/yue.gep | grep 'resources.arsc'
-
-  package:
-    needs: [lint, test, build-check]
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
-    uses: ./.github/workflows/build.yml
-    permissions:
-      contents: read
