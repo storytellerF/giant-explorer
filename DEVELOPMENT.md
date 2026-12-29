@@ -43,7 +43,9 @@ common-ui-list 系列的运行库、注解和 KSP 编译器共用 `gradle/libs.v
 
 ## 发布流程
 
-发布使用 `v*` 标签的 GitHub Release 后，[Release 工作流](.github/workflows/release.yml)会执行以下步骤。
+主分支推送通过检查后，调用[共享构建](.github/workflows/build.yml)上传 Debug APK 和插件包。此构建不传入签名凭据。PR 只执行检查并只读恢复依赖缓存。
+
+发布使用 `v*` 标签的 GitHub Release 后，[Release 工作流](.github/workflows/release.yml)从标签单独构建，只读恢复依赖缓存并执行以下步骤。
 
 - 构建主应用 APK、Li 和 Yue 的 GEP 插件及 Yue HTML 插件包，并上传为 GitHub Actions 构建产物。
 - 构建成功后，去掉标签的 `v` 前缀作为版本号，将 `giant-explorer-plugin-core` 发布到 Maven Central。

@@ -1,0 +1,105 @@
+name: Build packages
+
+on:
+  workflow_call:
+    secrets:
+      ALIAS:
+        required: false
+      KEY_PASSWORD:
+        required: false
+      SIGNING_KEY:
+        required: false
+      STORE_PASSWORD:
+        required: false
+
+permissions:
+  contents: read
+
+jobs:
+  build-app:
+    name: Build App
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@v6
+        with:
+          java-version: '21'
+          distribution: 'temurin'
+
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v6
+        with:
+          cache-read-only: ${{ github.event_name != 'push' || github.ref != 'refs/heads/main' }}
+
+      - name: Decode signing key
+        if: github.event_name == 'release'
+        env:
+          storyteller_f_sign_path: ${{ github.workspace }}/signing_key.jks
+          SIGNING_KEY_BASE64: ${{ secrets.SIGNING_KEY }}
+        run: printf '%s' "$SIGNING_KEY_BASE64" | base64 --decode > "$storyteller_f_sign_path"
+
+      - name: Build debug APK
+        if: github.event_name == 'push'
+        run: ./gradlew :app:assembleDebug
+
+      - name: Build release APK
+        if: github.event_name == 'release'
+        env:
+          storyteller_f_sign_path: ${{ github.workspace }}/signing_key.jks
+          storyteller_f_sign_alias: ${{ secrets.ALIAS }}
+          storyteller_f_sign_store_password: ${{ secrets.STORE_PASSWORD }}
+          storyteller_f_sign_key_password: ${{ secrets.KEY_PASSWORD }}
+        run: ./gradlew :app:assembleRelease
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v7
+        with:
+          name: giant-explorer-${{ github.event_name == 'release' && 'release' || 'debug' }}
+          path: app/build/outputs/apk/${{ github.event_name == 'release' && 'release' || 'debug' }}/*.apk
+          if-no-files-found: error
+
+  build-plugins:
+    name: Build Plugins
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@v6
+        with:
+          java-version: '21'
+          distribution: 'temurin'
+
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v6
+        with:
+          cache-read-only: ${{ github.event_name != 'push' || github.ref != 'refs/heads/main' }}
+
+      - name: Build GEP plugins
+        run: ./gradlew :plugins:li:li-plugin:packGep :plugins:yue:yue-plugin:packGep
+
+      - name: Build yue-html
+        run: bash plugins/yue-html/dispatch.sh
+
+      - name: Upload li plugin
+        uses: actions/upload-artifact@v7
+        with:
+          name: li-plugin-release
+          path: plugins/li/li-plugin/build/outputs/gep/li.gep
+          if-no-files-found: error
+
+      - name: Upload yue plugin
+        uses: actions/upload-artifact@v7
+        with:
+          name: yue-plugin-release
+          path: plugins/yue/yue-plugin/build/outputs/gep/yue.gep
+          if-no-files-found: error
+
+      - name: Upload yue-html
+        uses: actions/upload-artifact@v7
+        with:
+          name: yue-html-release
+          path: build/yue-html/*.zip
+          if-no-files-found: error
